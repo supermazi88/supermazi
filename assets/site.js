@@ -5,6 +5,7 @@ n.addEventListener('click',function(e){if(e.target.tagName==='A'&&e.target.getAt
 function ev(name,p){try{window.gtag&&gtag('event',name,p||{})}catch(e){}}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';
 if(h.indexOf('wa.me/')>-1)ev('whatsapp_click',{link_url:h});else if(h.indexOf('mailto:')===0)ev('email_click');else if(h.indexOf('tel:')===0)ev('phone_click')});
+var sc=document.querySelector('.sticky-cta');if(sc){var ct=document.getElementById('smz-contact');var vis=false;if(ct&&'IntersectionObserver' in window){new IntersectionObserver(function(e){vis=e[0].isIntersecting;upd()}).observe(ct)}function upd(){sc.classList.toggle('show',window.scrollY>500&&!vis)}window.addEventListener('scroll',upd,{passive:true});upd()}
 var f=document.getElementById('lead-form');if(!f)return;
 var msg=f.querySelector('.form-msg'),btn=f.querySelector('button');
 function show(t,err){msg.hidden=false;msg.textContent=t;msg.className='form-msg'+(err?' err':'')}

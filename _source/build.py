@@ -145,6 +145,24 @@ img{max-width:100%;height:auto}
 .smz-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .form-msg{border:1px solid #B8336A;border-radius:10px;padding:14px;color:#1F2A55;background:#FBF0F5}
 .form-msg.err{border-color:#D33;background:#FFF2F2}
+.sticky-cta{display:none}
+@media(max-width:700px){.sticky-cta{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);box-shadow:0 -6px 20px rgba(31,42,85,.12);transform:translateY(110%);transition:transform .25s}
+ .sticky-cta.show{transform:none}
+ .sticky-cta a{flex:1;text-align:center;font-weight:700;font-size:16px;padding:12px 8px;border-radius:10px;text-decoration:none}
+ .sticky-cta .s1{background:#B8336A;color:#fff}.sticky-cta .s2{border:2px solid #1F2A55;color:#1F2A55}
+ body{padding-bottom:76px}}
+.author-box{display:flex;gap:16px;align-items:center;border:1px solid #ECEAF0;border-radius:18px;padding:18px;margin-top:36px}
+.author-box img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none}
+.author-box p{margin:0;font-size:16px;color:#4A5068}
+.author-box strong{color:#1F2A55;font-size:18px;display:block}
+.steps-list{counter-reset:st;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps-list li{counter-increment:st;position:relative;padding-inline-start:52px;min-height:40px}
+.steps-list li::before{content:counter(st);position:absolute;inset-inline-start:0;top:0;width:38px;height:38px;border-radius:50%;background:#FBF0F5;color:#B8336A;font-weight:700;font-family:Rubik,sans-serif;display:flex;align-items:center;justify-content:center}
+.guide-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.guide-card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(31,42,85,.07);display:flex;flex-direction:column;gap:10px}
+.guide-card a.t{color:#1F2A55;font-family:Rubik,Assistant,sans-serif;font-weight:700;font-size:20px;text-decoration:none;line-height:1.3}
+.guide-card a.t:hover{color:#B8336A}
+.guide-card p{margin:0;color:#4A5068;font-size:16px}
 """
 
 NAV = {
@@ -222,6 +240,7 @@ n.addEventListener('click',function(e){if(e.target.tagName==='A'&&e.target.getAt
 function ev(name,p){try{window.gtag&&gtag('event',name,p||{})}catch(e){}}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';
 if(h.indexOf('wa.me/')>-1)ev('whatsapp_click',{link_url:h});else if(h.indexOf('mailto:')===0)ev('email_click');else if(h.indexOf('tel:')===0)ev('phone_click')});
+var sc=document.querySelector('.sticky-cta');if(sc){var ct=document.getElementById('smz-contact');var vis=false;if(ct&&'IntersectionObserver' in window){new IntersectionObserver(function(e){vis=e[0].isIntersecting;upd()}).observe(ct)}function upd(){sc.classList.toggle('show',window.scrollY>500&&!vis)}window.addEventListener('scroll',upd,{passive:true});upd()}
 var f=document.getElementById('lead-form');if(!f)return;
 var msg=f.querySelector('.form-msg'),btn=f.querySelector('button');
 function show(t,err){msg.hidden=false;msg.textContent=t;msg.className='form-msg'+(err?' err':'')}
@@ -240,6 +259,12 @@ fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':
 .then(function(){clearTimeout(tm);btn.disabled=false})});
 })();
 """
+
+
+def sticky(lang):
+    if lang == 'he':
+        return f'<div class="sticky-cta" aria-label="פנייה מהירה"><a class="s1" href="{wa_link("he")}" target="_blank" rel="noopener">וואטסאפ</a><a class="s2" href="/#smz-contact">השאירו פרטים</a></div>'
+    return f'<div class="sticky-cta" aria-label="Quick contact"><a class="s1" href="{wa_link("en")}" target="_blank" rel="noopener">WhatsApp</a><a class="s2" href="mailto:{EMAIL}">Email</a></div>'
 
 
 def page(lang, path, title, desc, body, alt=None, canonical=None, schema=None, og_type='website', og_image='/assets/img/og-mazi.jpg', noindex=False, hreflang=None):
@@ -288,6 +313,7 @@ def page(lang, path, title, desc, body, alt=None, canonical=None, schema=None, o
 {body}
 </main>
 {footer(lang)}
+{sticky(lang)}
 <script src="/assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
@@ -378,11 +404,63 @@ def reviews(lang):
             f'<div class="smz-in"><h2 class="smz-h2">{h2}</h2><div class="smz-tgrid">{cards}</div>{note}<div class="smz-cta2">{cta}</div></div></section>')
 
 
+GUIDES = {
+    'choose': ('/choose-freight-forwarder-customs-broker/', 'איך לבחור משלח בינלאומי ועמיל מכס', 'השאלות ששואלת מנהלת יבוא לפני שהיא ממליצה על משלח או עמיל מכס.'),
+    'report': ('/weekly-import-status-report/', 'דוח סטטוס יבוא שבועי', 'מה צריך להופיע בדוח כדי לדעת תמיד איפה הסחורה – ומה צריך החלטה.'),
+    'inhouse': ('/inhouse-vs-outsourced-import-manager/', 'מנהל/ת יבוא במשרה מלאה או מנהלת יבוא חיצונית?', 'השיקולים, העלויות הנסתרות והשאלות שכדאי לשאול לפני שמחליטים.'),
+}
+
+
+def guide_cards(keys, heading, sub=''):
+    cards = ''.join(f'<div class="guide-card"><a class="t" href="{GUIDES[k][0]}">{GUIDES[k][1]}</a><p>{GUIDES[k][2]}</p><a href="{GUIDES[k][0]}" style="color:#B8336A;font-weight:700;text-decoration:none;margin-top:auto">לקריאה ←</a></div>' for k in keys)
+    return (f'<section class="smz-sec" style="background:#fff"><div class="smz-in" style="max-width:1000px"><h2 class="smz-h2" style="margin-bottom:12px!important">{heading}</h2>'
+            f'{sub}<div class="guide-cards" style="margin-top:24px">{cards}</div></div></section>')
+
+
+def home_extra(b):
+    b = b.replace('<h2 class="smz-h2">מנהלים את היבוא מהוואטסאפ? זה בשבילכם.</h2>',
+                  '<h2 class="smz-h2" style="margin-bottom:12px!important">מנהלים את היבוא מהוואטסאפ? זה בשבילכם.</h2><p style="margin:0 0 28px;color:#4A5068;font-size:19px">לעסקים שמייבאים באופן קבוע – אופנה וטקסטיל, מוצרים לבית, ציוד ועוד – ואין להם מנהל/ת יבוא.</p>', 1)
+    teaser = guide_cards(['choose', 'report', 'inhouse'], 'מדריכים מהשטח',
+                         '<p style="color:#4A5068;font-size:19px;margin:0">מה שלמדתי בעשור של יבוא ותפעול, בלי ז׳רגון. <a href="/category/guides/" style="color:#1F2A55;font-weight:700;text-decoration:underline">לכל המדריכים</a></p>')
+    b = b.replace('<section class="smz-sec" id="smz-faq"', teaser + '<section class="smz-sec" id="smz-faq"', 1)
+    b = b.replace('>כתבו לי בוואטסאפ</a></div>', '>כתבו לי בוואטסאפ</a><p style="margin:12px 0 0;color:#4A5068;font-size:16px">או להתקשר: <a href="tel:+972542580123" dir="ltr" style="color:#1F2A55;font-weight:700">054-2580123</a></p></div>', 1)
+    return b
+
+
+def svc_extra(pid, b):
+    if pid == 1266:
+        steps = ['<strong>הזמנה מהספק</strong> – אישור מפרט, כמויות, מחיר ותנאי תשלום, ותיעוד של הכל במקום אחד.',
+                 '<strong>מעקב ייצור</strong> – מועדי ייצור ומשלוח מול הספק, ועדכון שלכם כשמשהו זז.',
+                 '<strong>הובלה</strong> – השוואת הצעות ממשלחים, בחירה בין ימי לאווירי והזמנת המשלוח.',
+                 '<strong>מסמכים ותקנים</strong> – חשבונית, רשימת אריזה, שטר מטען, היתרים ותקנים, מוכנים לפני שהסחורה מגיעה לנמל.',
+                 '<strong>שחרור מהמכס</strong> – עבודה מול עמיל המכס עד שהמשלוח משוחרר, בלי ימי המתנה מיותרים.',
+                 '<strong>הגעה למחסן ודוח</strong> – תיאום ההובלה למחסן, וסיכום בדוח הסטטוס השבועי.']
+        proc = ('<section class="smz-sec" style="background:#fff"><div class="smz-in" style="max-width:900px;display:flex;flex-direction:column;gap:18px">'
+                '<h2 class="smz-h2" style="margin-bottom:0!important">איך זה עובד – מההזמנה ועד המחסן</h2><ol class="steps-list">'
+                + ''.join(f'<li>{x}</li>' for x in steps) + '</ol></div></section>')
+        i = b.find('<section class="smz-sec" style="background:#fff"><div class="smz-in" style="max-width:900px;display:flex;flex-direction:column;gap:18px"><h2 class="smz-h2" style="margin-bottom:0!important">למי זה מתאים')
+        if i > -1:
+            b = b[:i] + proc + b[i:]
+        b = b.replace('אני עובדת בשבילכם מולם, ולא מרוויחה מהספקים.</p>',
+                      'אני עובדת בשבילכם מולם, ולא מרוויחה מהספקים.</p><p><strong>מה לא כלול:</strong> את ההובלה עצמה מבצעת חברת השילוח, ואת השחרור מול המכס מבצע עמיל המכס. אני לא מחליפה אותם – אני מנהלת אותם בשמכם, ודואגת שיעבדו בזמן ובמחיר הנכון.</p>', 1)
+        b = b.replace('<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות',
+                      guide_cards(['choose', 'report', 'inhouse'], 'מדריכים שיעזרו לכם') + '<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות', 1)
+    if pid == 1268:
+        b = b.replace('<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות',
+                      guide_cards(['report', 'inhouse'], 'מדריכים שיעזרו לכם') + '<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות', 1)
+    return b
+
+
+AUTHOR_BOX = ('<aside class="author-box"><img src="/assets/img/mazi-520.webp" width="72" height="72" alt="מזי נפשי" loading="lazy">'
+              '<p><strong>מזי נפשי</strong>מנהלת יבוא ותפעול במיקור חוץ. ניהלה את היבוא הימי והאווירי של זארה ישראל בגוטקס ואת שרשרת האספקה באל שרד (פקטורי 54). עצמאית מאז 2023. '
+              '<a href="{li}" target="_blank" rel="noopener me" style="color:#1F2A55;font-weight:700">LinkedIn</a></p></aside>')
+
+
 # ---------------------------------------------------------------- build
 def build():
     if os.path.isdir(OUT):
         for n in os.listdir(OUT):
-            if n in ('.git', 'assets', 'CNAME', '_source'):
+            if n in ('.git', 'assets', 'CNAME', '_source', 'wp-content'):
                 continue
             pth = os.path.join(OUT, n)
             shutil.rmtree(pth) if os.path.isdir(pth) else os.remove(pth)
@@ -406,8 +484,9 @@ def build():
     home = home.replace('href="' + 'https://wa.me/972542580123?text=היי%20מזי,%20הגעתי%20מהאתר%20ואשמח%20לשיחת%20היכרות', 'href="' + wa_link('he'))
     home = img_tune(home)
     home = about_li(home, 'he')
+    home = home_extra(home)
     home = home.replace('<section class="smz-sec" id="smz-faq"', reviews('he') + '<section class="smz-sec" id="smz-faq"', 1)
-    meta = yoast('p1.html')
+    meta = ('מנהלת יבוא ותפעול במיקור חוץ לעסקים | מזי נפשי', 'מנהלת יבוא ותפעול חיצונית לעסקים שמייבאים: ספקים, משלחים, עמילי מכס ותהליכים – בלי משרה מלאה. עשור בתפעול ויבוא. שיחת היכרות ללא עלות.')
     page('he', '/', meta[0], meta[1], home, alt='/en/', hreflang=hl('/'),
          schema={"@context": "https://schema.org", "@graph": [WEBSITE, BUSINESS, PERSON,
                  {"@type": "WebPage", "@id": SITE + "/#webpage", "url": SITE + "/", "name": meta[0], "inLanguage": "he", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": SITE + "/#business"}},
@@ -433,6 +512,7 @@ def build():
         b = clean_block(PAGES[pid]['content']['rendered'])
         b = re.sub(r'href="https://wa\.me/972542580123[^"]*"', 'href="' + wa_link(lang) + '"', b)
         b = img_tune(b)
+        b = svc_extra(pid, b)
         meta = yoast(raw)
         home_u = '/' if lang == 'he' else '/en/'
         sch = {"@context": "https://schema.org", "@graph": [
@@ -462,6 +542,7 @@ def build():
 <h1>{p['title']['rendered']}</h1>
 <p class="page-meta">מאת מזי נפשי · <time datetime="{p['date'][:10]}">{d.day}.{d.month}.{d.year}</time></p>
 <div class="entry">{body}</div>
+{AUTHOR_BOX.format(li=LINKEDIN)}
 <aside class="cta-box"><h2>רוצים שמישהי תנהל את זה בשבילכם?</h2><p>אני מנהלת את היבוא והתפעול השוטף של עסקים שאין להם מנהלת תפעול – מההזמנה מהספק ועד שהסחורה במחסן. שיחת היכרות של 20 דקות, ללא עלות.</p>
 <div class="cta-row"><a class="btn" href="/#smz-contact">לקביעת שיחת היכרות</a><a class="btn2" href="{wa_link('he')}" target="_blank" rel="noopener">הודעה בוואטסאפ</a></div>
 <p style="margin:16px 0 0"><a href="{su}">עוד על {sn} ←</a></p></aside>
@@ -528,7 +609,7 @@ def build():
 
 def yoast(raw):
     s = open(os.path.join(RAW, raw), encoding='utf-8').read()
-    t = html.unescape(re.search(r'<title>(.*?)</title>', s, re.S).group(1)).strip()
+    t = html.unescape(re.search(r'<title>(.*?)</title>', s, re.S).group(1)).strip().replace('| SUPER MAZI', '| מזי נפשי')
     m = re.search(r'<meta name="description" content="([^"]*)"', s)
     return t, html.unescape(m.group(1)) if m else ''
 
