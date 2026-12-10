@@ -14,10 +14,11 @@ if(!name.value.trim()){show('נא למלא שם',1);name.focus();return}
 if(phone.value.replace(/\D/g,'').length<9){show('נא למלא מספר טלפון תקין',1);phone.focus();return}
 if(f.querySelector('#f-hp').value){return}
 var d={};new FormData(f).forEach(function(v,k){if(k!=='_honey')d[k]=v});
-d._subject='SUPER MAZI – פנייה חדשה מהאתר';d._template='table';d._captcha='false';d['עמוד']=location.href;
+d.access_key='e28c5529-4cef-4ed3-b969-c964344bde7b';d.subject='SUPER MAZI – פנייה חדשה מהאתר';d.from_name='אתר SUPER MAZI';d['עמוד']=location.href;d.botcheck='';
 btn.disabled=true;
-fetch('https://formsubmit.co/ajax/mazinafshi@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
-.then(function(r){return r.json()}).then(function(r){if(r&&(r.success==='true'||r.success===true)){f.reset();show('תודה! הפרטים התקבלו ואחזור אליכם בהקדם.');ev('generate_lead',{form:'contact'})}else{throw 0}})
+var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){ac&&ac.abort()},15000);
+fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d),signal:ac?ac.signal:undefined})
+.then(function(r){return r.json()}).then(function(r){if(r&&r.success){f.reset();show('תודה! הפרטים התקבלו ואחזור אליכם בהקדם.');ev('generate_lead',{form:'contact'})}else{throw 0}})
 .catch(function(){show('משהו השתבש בשליחה. אפשר לנסות שוב או לכתוב לי בוואטסאפ: 054-2580123',1)})
-.then(function(){btn.disabled=false})});
+.then(function(){clearTimeout(tm);btn.disabled=false})});
 })();
