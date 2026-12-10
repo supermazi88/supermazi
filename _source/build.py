@@ -16,6 +16,7 @@ WA = '972542580123'
 PHONE_DISPLAY = '054-2580123'
 EMAIL = 'mazinafshi@gmail.com'
 TODAY = '2026-12-10'
+LINKEDIN = os.environ.get('LINKEDIN', 'https://www.linkedin.com/in/mazi-nafshi/')  # full profile URL; empty = not shown
 W3F_KEY = os.environ.get('W3F_KEY', 'e28c5529-4cef-4ed3-b969-c964344bde7b')
 
 args = sys.argv[1:]
@@ -186,11 +187,21 @@ def header(lang, path, alt):
 </div></header>'''
 
 
+LI_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="vertical-align:-3px;margin-inline-end:6px"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>'
+
+
+def li_link(lang):
+    if not LINKEDIN:
+        return ''
+    label = 'הפרופיל שלי ב־LinkedIn' if lang == 'he' else 'My LinkedIn profile'
+    return f'<li><a href="{LINKEDIN}" target="_blank" rel="noopener me" aria-label="{label} ({"נפתח בחלון חדש" if lang == "he" else "opens in a new tab"})">{LI_SVG}LinkedIn</a></li>'
+
+
 def footer(lang):
     if lang == 'he':
-        links = '<li><a href="/privacy-policy/">מדיניות פרטיות</a></li><li><a href="/הצהרת-נגישות/">הצהרת נגישות</a></li>'
+        links = '<li><a href="/privacy-policy/">מדיניות פרטיות</a></li><li><a href="/הצהרת-נגישות/">הצהרת נגישות</a></li>' + li_link('he')
         return f'<footer class="site-footer"><div class="footer-inner"><span>מנהלת תפעול ויבוא במיקור חוץ</span><ul>{links}</ul><span>© {TODAY[:4]} מזי נפשי · כל הזכויות שמורות</span></div></footer>'
-    return f'<footer class="site-footer"><div class="footer-inner"><span>Outsourced Import &amp; Operations Manager</span><ul><li><a href="/privacy-policy/" hreflang="he">Privacy policy (Hebrew)</a></li></ul><span>© {TODAY[:4]} Mazi Nafshi · All rights reserved</span></div></footer>'
+    return f'<footer class="site-footer"><div class="footer-inner"><span>Outsourced Import &amp; Operations Manager</span><ul><li><a href="/privacy-policy/" hreflang="he">Privacy policy (Hebrew)</a></li>{li_link('en')}</ul><span>© {TODAY[:4]} Mazi Nafshi · All rights reserved</span></div></footer>'
 
 
 FORM_HE = '''<form class="smz-form" id="lead-form" novalidate>
@@ -312,6 +323,8 @@ def redirect(path, to):
 PERSON = {"@type": "Person", "@id": SITE + "/#mazi", "name": "מזי נפשי", "alternateName": "Mazi Nafshi",
           "jobTitle": "מנהלת תפעול ויבוא במיקור חוץ", "url": SITE + "/", "image": SITE + "/assets/img/mazi-920.webp",
           "email": "mailto:" + EMAIL, "telephone": "+972-54-258-0123", "worksFor": {"@id": SITE + "/#business"}}
+if LINKEDIN:
+    PERSON["sameAs"] = [LINKEDIN]
 BUSINESS = {"@type": "ProfessionalService", "@id": SITE + "/#business", "name": "SUPER MAZI", "alternateName": "מזי נפשי – מנהלת תפעול ויבוא",
             "url": SITE + "/", "logo": SITE + "/assets/img/logo-280.webp", "image": SITE + "/assets/img/og-mazi.jpg",
             "telephone": "+972-54-258-0123", "email": EMAIL, "areaServed": {"@type": "Country", "name": "Israel"},
@@ -340,6 +353,16 @@ REV_EN = [
     ('Mazi ran the operations of my Zoom meetings. She was available, precise, professional and courteous throughout. Highly recommended.', 'Client', 'Meeting operations'),
     ('I worked with Mazi and can say with confidence: whoever works with her will gain a lot.', 'Natasha Margulis', ''),
 ]
+
+
+def about_li(b, lang):
+    if not LINKEDIN:
+        return b
+    t = 'לפרופיל המלא שלי ב־LinkedIn ←' if lang == 'he' else 'See my full profile on LinkedIn →'
+    a = f'<p><a href="{LINKEDIN}" target="_blank" rel="noopener me" style="color:#1F2A55;font-weight:700;text-decoration:underline">{LI_SVG}{t}</a></p>'
+    i = b.find('id="smz-about"')
+    j = b.find('</div></div></section>', i)
+    return b[:j] + a + b[j:] if i > -1 and j > -1 else b
 
 
 def reviews(lang):
@@ -382,6 +405,7 @@ def build():
     home = home.replace('[fluentform id="1"]', FORM_HE)
     home = home.replace('href="' + 'https://wa.me/972542580123?text=היי%20מזי,%20הגעתי%20מהאתר%20ואשמח%20לשיחת%20היכרות', 'href="' + wa_link('he'))
     home = img_tune(home)
+    home = about_li(home, 'he')
     home = home.replace('<section class="smz-sec" id="smz-faq"', reviews('he') + '<section class="smz-sec" id="smz-faq"', 1)
     meta = yoast('p1.html')
     page('he', '/', meta[0], meta[1], home, alt='/en/', hreflang=hl('/'),
@@ -393,6 +417,7 @@ def build():
     en = clean_block(open('/home/claude/en_home5.html', encoding='utf-8').read())
     en = en.replace('https://wa.me/972542580123?text=Hi%20Mazi,%20I%20found%20you%20on%20your%20website%20and%20would%20like%20an%20intro%20call', wa_link('en'))
     en = img_tune(en)
+    en = about_li(en, 'en')
     en = en.replace('<section class="smz-sec" id="smz-faq"', reviews('en') + '<section class="smz-sec" id="smz-faq"', 1)
     meta = yoast('p11.html')
     page('en', '/en/', meta[0], meta[1], en, alt='/', hreflang=hl('/en/'),
