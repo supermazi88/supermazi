@@ -330,13 +330,13 @@ def faq_schema(body):
 
 
 REV_HE = [
-    ('אנחנו עובדים עם מזי כבר יותר משנתיים. היא דואגת שכל דבר ייעשה הכי טוב שאפשר, בצורה מקצועית, נעימה ואדיבה. בזכותה יש לנו שקט נפשי.', 'לקוח עסקי', 'עבודה שוטפת מעל שנתיים'),
+    ('אנחנו עובדים עם מזי כבר יותר משלוש שנים. היא דואגת שכל דבר ייעשה הכי טוב שאפשר, בצורה מקצועית, נעימה ואדיבה. בזכותה יש לנו שקט נפשי.', 'זיוית', 'מנהלת יבוא באל שרד'),
     ('מזי ניהלה בשבילי את התפעול של פגישות הזום. היא הייתה זמינה, מדויקת, מקצועית ואדיבה לאורך כל הדרך. ממליצה בחום.', 'לקוחה', 'תפעול פגישות'),
     ('עבדתי עם מזי ואני יכולה להגיד בביטחון: מי שיעבוד איתה ירוויח בגדול.', 'Natasha Margulis', ''),
     ('מזי מוכשרת ומקצועית. היא נכס לכל עסק שעובד איתה. ממליצה בחום.', 'Caroline Shalem', ''),
 ]
 REV_EN = [
-    ("We've been working with Mazi for more than two years. She makes sure everything is done as well as it can be – professionally, pleasantly and courteously. Thanks to her, we have peace of mind.", 'Business client', 'Ongoing work, 2+ years'),
+    ("We've been working with Mazi for more than three years. She makes sure everything is done as well as it can be – professionally, pleasantly and courteously. Thanks to her, we have peace of mind.", 'Zivit', 'Import Manager, Al Srad'),
     ('Mazi ran the operations of my Zoom meetings. She was available, precise, professional and courteous throughout. Highly recommended.', 'Client', 'Meeting operations'),
     ('I worked with Mazi and can say with confidence: whoever works with her will gain a lot.', 'Natasha Margulis', ''),
 ]
