@@ -332,7 +332,7 @@ def faq_schema(body):
 def build():
     if os.path.isdir(OUT):
         for n in os.listdir(OUT):
-            if n in ('.git', 'assets', 'CNAME'):
+            if n in ('.git', 'assets', 'CNAME', '_source'):
                 continue
             pth = os.path.join(OUT, n)
             shutil.rmtree(pth) if os.path.isdir(pth) else os.remove(pth)
@@ -468,7 +468,7 @@ def build():
     # keep the old Yoast sitemap address working
     for n in ('sitemap_index.xml',):
         open(os.path.join(OUT, n), 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>' + SITE + '/sitemap.xml</loc><lastmod>' + TODAY + '</lastmod></sitemap></sitemapindex>\n')
-    robots = 'User-agent: *\nDisallow: /\n' if PREVIEW else f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n'
+    robots = 'User-agent: *\nDisallow: /\n' if PREVIEW else f'User-agent: *\nAllow: /\nDisallow: /_source/\n\nSitemap: {SITE}/sitemap.xml\n'
     open(os.path.join(OUT, 'robots.txt'), 'w').write(robots)
 
 
