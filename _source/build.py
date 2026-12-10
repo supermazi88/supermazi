@@ -328,6 +328,33 @@ def faq_schema(body):
     qs = re.findall(r'<summary>(.*?)</summary><p>(.*?)</p>', body, re.S)
     return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": strip_tags(q).strip(), "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a).strip()}} for q, a in qs]}
 
+
+REV_HE = [
+    ('אנחנו עובדים עם מזי כבר יותר משנתיים. היא דואגת שכל דבר ייעשה הכי טוב שאפשר, בצורה מקצועית, נעימה ואדיבה. בזכותה יש לנו שקט נפשי.', 'לקוח עסקי', 'עבודה שוטפת מעל שנתיים'),
+    ('מזי ניהלה בשבילי את התפעול של פגישות הזום. היא הייתה זמינה, מדויקת, מקצועית ואדיבה לאורך כל הדרך. ממליצה בחום.', 'לקוחה', 'תפעול פגישות'),
+    ('עבדתי עם מזי ואני יכולה להגיד בביטחון: מי שיעבוד איתה ירוויח בגדול.', 'Natasha Margulis', ''),
+    ('מזי מוכשרת ומקצועית. היא נכס לכל עסק שעובד איתה. ממליצה בחום.', 'Caroline Shalem', ''),
+]
+REV_EN = [
+    ("We've been working with Mazi for more than two years. She makes sure everything is done as well as it can be – professionally, pleasantly and courteously. Thanks to her, we have peace of mind.", 'Business client', 'Ongoing work, 2+ years'),
+    ('Mazi ran the operations of my Zoom meetings. She was available, precise, professional and courteous throughout. Highly recommended.', 'Client', 'Meeting operations'),
+    ('I worked with Mazi and can say with confidence: whoever works with her will gain a lot.', 'Natasha Margulis', ''),
+]
+
+
+def reviews(lang):
+    he = lang == 'he'
+    items = REV_HE if he else REV_EN
+    cards = ''.join(f'<blockquote class="smz-quote" style="margin:0"><p>{esc(q)}</p><footer><strong>{esc(n)}</strong>{esc(m)}</footer></blockquote>' for q, n, m in items)
+    h2 = 'מה אומרים עליי' if he else 'What people say'
+    note = '' if he else '<p style="color:#4A5068;font-size:15px;margin-top:16px!important">Translated from Hebrew.</p>'
+    cta = ('<a class="smz-btn" href="#smz-contact">לקביעת שיחת היכרות</a><span class="smz-micro">20 דקות · ללא עלות · בלי התחייבות</span>' if he
+           else '<a class="smz-btn" href="#smz-contact">Book a 20-minute intro call</a><span class="smz-micro">free · no commitment</span>')
+    side = 'left' if he else 'right'
+    return (f'<section class="smz-sec" id="smz-reviews" style="background:#FAF8F5"><span class="smz-blob b-mint" style="width:320px;height:300px;{side}:-170px;top:40px"></span>'
+            f'<div class="smz-in"><h2 class="smz-h2">{h2}</h2><div class="smz-tgrid">{cards}</div>{note}<div class="smz-cta2">{cta}</div></div></section>')
+
+
 # ---------------------------------------------------------------- build
 def build():
     if os.path.isdir(OUT):
@@ -355,6 +382,7 @@ def build():
     home = home.replace('[fluentform id="1"]', FORM_HE)
     home = home.replace('href="' + 'https://wa.me/972542580123?text=היי%20מזי,%20הגעתי%20מהאתר%20ואשמח%20לשיחת%20היכרות', 'href="' + wa_link('he'))
     home = img_tune(home)
+    home = home.replace('<section class="smz-sec" id="smz-faq"', reviews('he') + '<section class="smz-sec" id="smz-faq"', 1)
     meta = yoast('p1.html')
     page('he', '/', meta[0], meta[1], home, alt='/en/', hreflang=hl('/'),
          schema={"@context": "https://schema.org", "@graph": [WEBSITE, BUSINESS, PERSON,
@@ -365,6 +393,7 @@ def build():
     en = clean_block(open('/home/claude/en_home5.html', encoding='utf-8').read())
     en = en.replace('https://wa.me/972542580123?text=Hi%20Mazi,%20I%20found%20you%20on%20your%20website%20and%20would%20like%20an%20intro%20call', wa_link('en'))
     en = img_tune(en)
+    en = en.replace('<section class="smz-sec" id="smz-faq"', reviews('en') + '<section class="smz-sec" id="smz-faq"', 1)
     meta = yoast('p11.html')
     page('en', '/en/', meta[0], meta[1], en, alt='/', hreflang=hl('/en/'),
          schema={"@context": "https://schema.org", "@graph": [WEBSITE, BUSINESS, PERSON, {"@type": "WebPage", "url": SITE + "/en/", "name": meta[0], "inLanguage": "en", "isPartOf": {"@id": SITE + "/#website"}}, faq_schema(en)]})
