@@ -28,6 +28,21 @@ PREVIEW = '--preview' in args
 PAGES = {p['id']: p for p in json.load(open(os.path.join(RAW, 'pages.json'), encoding='utf-8'))}
 POSTS = {p['id']: p for p in json.load(open(os.path.join(RAW, 'posts.json'), encoding='utf-8'))}
 
+# native articles (written after the WordPress migration)
+NATIVE = [
+    {'id': 2001, 'slug': 'port-storage-fees', 'date': '2026-12-10T19:00:00', 'modified': '2026-12-10T19:00:00',
+     'file': 'port-storage-fees.html',
+     'title': 'דמי שהייה בנמל: למה הם נוצרים ואיך מצמצמים אותם',
+     'meta': ('דמי שהייה בנמל: למה הם נוצרים ואיך מצמצמים אותם | מזי נפשי',
+              'דמי השהיה, עיכוב מכולה ואחסנה בנמל יכולים למחוק את הרווח ממשלוח. מה ההבדל ביניהם, למה הם נוצרים, ואיך מתכוננים מראש.'),
+     'excerpt': 'דמי השהיה, עיכוב מכולה ואחסנה: מה ההבדל ביניהם, למה הם נוצרים, ורשימת בדיקה של מה לעשות לפני שהמשלוח מגיע לנמל.'},
+]
+for n in NATIVE:
+    POSTS[n['id']] = {'id': n['id'], 'slug': n['slug'], 'date': n['date'], 'modified': n['modified'],
+                      'title': {'rendered': n['title']}, 'excerpt': {'rendered': n['excerpt']},
+                      'content': {'rendered': open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'articles', n['file']), encoding='utf-8').read()},
+                      '_native': n}
+
 # ---------------------------------------------------------------- helpers
 IMG = {
     'https://supermazi.com/wp-content/uploads/2026/12/MAZI.png': '/assets/img/mazi-920.webp',
@@ -115,6 +130,12 @@ img{max-width:100%;height:auto}
 .entry th,.entry td{border:1px solid #DCE0EC;padding:10px;text-align:start;vertical-align:top}
 .entry th{background:#EEF7F4;color:#1F2A55}
 .entry figure{margin:0 0 20px;overflow-x:auto}
+.entry blockquote.field-note{margin:24px 0;padding:18px 22px;background:#EEF7F4;border-inline-start:4px solid #B8336A;border-radius:12px}
+.entry blockquote.field-note p{margin:0}
+.entry details{border:1px solid #DCE0EC;border-radius:12px;padding:14px 18px;margin:0 0 12px;background:#fff}
+.entry summary{cursor:pointer;font-weight:700;color:#1F2A55}
+.entry details p{margin:10px 0 0}
+.entry ul.sources{font-size:15px}
 .cta-box{background:#EEF7F4;border-radius:20px;padding:28px;margin:44px 0 0}
 .cta-box h2{margin:0 0 10px!important;font-size:26px!important}
 .cta-box p{margin:0 0 18px}
@@ -405,6 +426,7 @@ def reviews(lang):
 
 
 GUIDES = {
+    'storage': ('/port-storage-fees/', 'דמי שהייה בנמל: למה הם נוצרים ואיך מצמצמים אותם', 'שלושת החיובים שמפתיעים יבואנים, ורשימת בדיקה לפני שהמשלוח מגיע.'),
     'choose': ('/choose-freight-forwarder-customs-broker/', 'איך לבחור משלח בינלאומי ועמיל מכס', 'השאלות ששואלת מנהלת יבוא לפני שהיא ממליצה על משלח או עמיל מכס.'),
     'report': ('/weekly-import-status-report/', 'דוח סטטוס יבוא שבועי', 'מה צריך להופיע בדוח כדי לדעת תמיד איפה הסחורה – ומה צריך החלטה.'),
     'inhouse': ('/inhouse-vs-outsourced-import-manager/', 'מנהל/ת יבוא במשרה מלאה או מנהלת יבוא חיצונית?', 'השיקולים, העלויות הנסתרות והשאלות שכדאי לשאול לפני שמחליטים.'),
@@ -420,7 +442,7 @@ def guide_cards(keys, heading, sub=''):
 def home_extra(b):
     b = b.replace('<h2 class="smz-h2">מנהלים את היבוא מהוואטסאפ? זה בשבילכם.</h2>',
                   '<h2 class="smz-h2" style="margin-bottom:12px!important">מנהלים את היבוא מהוואטסאפ? זה בשבילכם.</h2><p style="margin:0 0 28px;color:#4A5068;font-size:19px">לעסקים שמייבאים באופן קבוע – אופנה וטקסטיל, מוצרים לבית, ציוד ועוד – ואין להם מנהל/ת יבוא.</p>', 1)
-    teaser = guide_cards(['choose', 'report', 'inhouse'], 'מדריכים מהשטח',
+    teaser = guide_cards(['storage', 'choose', 'report'], 'מדריכים מהשטח',
                          '<p style="color:#4A5068;font-size:19px;margin:0">מה שלמדתי בעשור של יבוא ותפעול, בלי ז׳רגון. <a href="/category/guides/" style="color:#1F2A55;font-weight:700;text-decoration:underline">לכל המדריכים</a></p>')
     b = b.replace('<section class="smz-sec" id="smz-faq"', teaser + '<section class="smz-sec" id="smz-faq"', 1)
     b = b.replace('>כתבו לי בוואטסאפ</a></div>', '>כתבו לי בוואטסאפ</a><p style="margin:12px 0 0;color:#4A5068;font-size:16px">או להתקשר: <a href="tel:+972542580123" dir="ltr" style="color:#1F2A55;font-weight:700">054-2580123</a></p></div>', 1)
@@ -444,7 +466,7 @@ def svc_extra(pid, b):
         b = b.replace('אני עובדת בשבילכם מולם, ולא מרוויחה מהספקים.</p>',
                       'אני עובדת בשבילכם מולם, ולא מרוויחה מהספקים.</p><p><strong>מה לא כלול:</strong> את ההובלה עצמה מבצעת חברת השילוח, ואת השחרור מול המכס מבצע עמיל המכס. אני לא מחליפה אותם – אני מנהלת אותם בשמכם, ודואגת שיעבדו בזמן ובמחיר הנכון.</p>', 1)
         b = b.replace('<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות',
-                      guide_cards(['choose', 'report', 'inhouse'], 'מדריכים שיעזרו לכם') + '<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות', 1)
+                      guide_cards(['storage', 'choose', 'report'], 'מדריכים שיעזרו לכם') + '<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות', 1)
     if pid == 1268:
         b = b.replace('<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות',
                       guide_cards(['report', 'inhouse'], 'מדריכים שיעזרו לכם') + '<section class="smz-sec" style="background:#FAF8F5"><div class="smz-in" style="max-width:900px"><h2 class="smz-h2">שאלות נפוצות', 1)
@@ -529,14 +551,18 @@ def build():
     for p in posts:
         path = '/' + p['slug'] + '/'
         h1 = html.unescape(p['title']['rendered'])
-        body = clean_block(p['content']['rendered'])
-        body = re.sub(r' class="wp-block-[a-z-]+"', '', body)
-        meta = yoast(raws[p['id']])
+        if '_native' in p:
+            body = p['content']['rendered']
+            meta = p['_native']['meta']
+        else:
+            body = clean_block(p['content']['rendered'])
+            body = re.sub(r' class="wp-block-[a-z-]+"', '', body)
+            meta = yoast(raws[p['id']])
         d = datetime.date.fromisoformat(p['date'][:10])
         md = datetime.date.fromisoformat(p['modified'][:10])
         others = [o for o in posts if o['id'] != p['id']]
         rel = ''.join(f'<li class="post-card"><h2><a href="/{o["slug"]}/">{o["title"]["rendered"]}</a></h2></li>' for o in others)
-        su, sn = links[p['id']]
+        su, sn = links.get(p['id'], ('/import-management/', 'ניהול יבוא במיקור חוץ'))
         content = f'''<article class="page-main">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a> › <a href="/category/guides/">מדריכים</a></nav>
 <h1>{p['title']['rendered']}</h1>
@@ -552,6 +578,8 @@ def build():
             {"@type": "Article", "headline": h1, "description": meta[1], "datePublished": p['date'] + '+02:00', "dateModified": p['modified'] + '+02:00',
              "inLanguage": "he", "author": PERSON, "publisher": {"@id": SITE + "/#business"}, "mainEntityOfPage": SITE + path, "image": SITE + "/assets/img/og-mazi.jpg"},
             crumbs_schema([('דף הבית', '/'), ('מדריכים', '/category/guides/'), (h1, path)])]}
+        if '<summary>' in body:
+            sch['@graph'].append(faq_schema(body))
         page('he', path, meta[0], meta[1], content, alt='/en/', schema=sch, og_type='article')
 
     cards = ''
@@ -563,7 +591,7 @@ def build():
     body = f'''<div class="page-main"><nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a> › מדריכים</nav>
 <h1>מדריכים</h1><p class="page-meta" style="font-size:18px">מדריכים מעשיים לעסקים שמייבאים: ספקים, משלחים, עמילי מכס ודיווח שוטף – מתוך עשור בתפעול ויבוא.</p>
 <ul class="post-list">{cards}</ul></div>'''
-    page('he', '/category/guides/', 'מדריכים ליבוא ותפעול לעסקים | מזי נפשי', 'מדריכים מעשיים לעסקים שמייבאים: איך לבחור משלח ועמיל מכס, דוח סטטוס יבוא שבועי, ומתי כדאי מנהלת יבוא חיצונית.', body, alt='/en/',
+    page('he', '/category/guides/', 'מדריכים ליבוא ותפעול לעסקים | מזי נפשי', 'מדריכים מעשיים לעסקים שמייבאים: דמי שהייה בנמל, בחירת משלח ועמיל מכס, דוח סטטוס יבוא שבועי, ומתי כדאי מנהלת יבוא חיצונית.', body, alt='/en/',
          schema={"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "name": "מדריכים", "url": SITE + "/category/guides/", "inLanguage": "he"}, crumbs_schema([('דף הבית', '/'), ('מדריכים', '/category/guides/')])]})
 
     # ---- legal pages
