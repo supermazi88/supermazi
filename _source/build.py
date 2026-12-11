@@ -220,7 +220,7 @@ def header(lang, path, alt):
     desc = 'מנהלת תפעול ויבוא במיקור חוץ' if he else 'Outsourced Import &amp; Operations Manager'
     return f'''<a class="skip-link" href="#content">{'דלג לתוכן' if he else 'Skip to content'}</a>
 <header class="site-header"><div class="header-inner">
-<div class="brand"><a class="brand-title" href="{home}" rel="home"><img src="/assets/img/logo-120.webp" width="48" height="54" alt="">{title}</a><p class="brand-desc">{desc}</p></div>
+<div class="brand"><a class="brand-title" href="{home}" rel="home"><img src="{'/assets/img/logo-120.webp' if he else '/assets/img/logo-en-120.webp'}" width="48" height="{54 if he else 57}" alt="">{title}</a><p class="brand-desc">{desc}</p></div>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="{'תפריט' if he else 'Menu'}"><span></span></button>
 <nav class="nav" id="main-nav" aria-label="{'תפריט ראשי' if he else 'Main menu'}"><ul>{''.join(items)}</ul></nav>
 </div></header>'''
@@ -518,6 +518,8 @@ def build():
     en = clean_block(open('/home/claude/en_home5.html', encoding='utf-8').read())
     en = en.replace('https://wa.me/972542580123?text=Hi%20Mazi,%20I%20found%20you%20on%20your%20website%20and%20would%20like%20an%20intro%20call', wa_link('en'))
     en = img_tune(en)
+    en = en.replace('<img class="smz-logo-lg" src="/assets/img/logo-280.webp" width="280" height="313"', '<img class="smz-logo-lg" src="/assets/img/logo-en-280.webp" width="280" height="331"')
+    en = en.replace('<img class="smz-logo-sm" src="/assets/img/logo-120.webp" width="120" height="134"', '<img class="smz-logo-sm" src="/assets/img/logo-en-120.webp" width="120" height="142"')
     en = about_li(en, 'en')
     en = en.replace('<section class="smz-sec" id="smz-faq"', reviews('en') + '<section class="smz-sec" id="smz-faq"', 1)
     meta = yoast('p11.html')
